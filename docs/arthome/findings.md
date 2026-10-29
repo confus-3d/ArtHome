@@ -188,3 +188,17 @@ Good signs: no external addresses in the code (nothing is sent out), every switc
 reversed except uninstalling, and serious tests and documentation. If the points above are
 covered, the minimal use here would be the remapper and the domain filter, leaving Art Mode,
 ambient and firmware settings alone.
+
+**Update, 0.3.5 (2026-10-29, commit `fb1cadc`):**
+
+- **The Frame:** there's a report from the same model in 55" (TQ55LS03BGUXXC, firmware
+  1720.7, issue #50) with root working. Art Mode isn't mentioned, and nothing in the code
+  touches it unless you switch it on by hand.
+- **Dashboard:** still open in 0.3.5. A PIN is planned for 0.4.0: pairing with a code shown
+  on the TV, PR #9, already tried on the author's TV. Until then, it stays uninstalled.
+- **Installing:** Vetro recommends [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung).
+  Its catalog builds 0.3.5 from `main` with the root integration included, and its scan
+  flags only the expected boot service and binaries. That's the way we'd use.
+- **Day to day:** Vetro starts at power-on like ArtHome's own service, and gets root back
+  by itself each time, in up to 90 s. Keeping Host PC IP at `127.0.0.1` means switching it
+  back to the computer for every ArtHome install or artwork list upload.
