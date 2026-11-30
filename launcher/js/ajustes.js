@@ -31,8 +31,6 @@
         { tipo: 'accion', texto: 'Apps del inicio', det: nombresInicio(), valor: 'Ordenar ›', hacer: function () { A.ir('catalogo'); } },
         { tipo: 'accion', texto: 'Apps escondidas', det: 'No salen en «Todas las apps»: ' + nombresOcultas(), valor: (p.ocultas || []).length + ' ›',
           hacer: function () { A.ir('catalogo', { verOcultas: true }); } },
-        { tipo: 'interruptor', texto: 'Botón de Modo Arte en el inicio', clave: 'botonArte' },
-        { tipo: 'interruptor', texto: 'Botón de Inicio de Samsung en el inicio', det: 'Abre el inicio de Samsung', clave: 'botonSamsung' },
         { tipo: 'interruptor', texto: 'Mostrar Tele y HDMI en el inicio', clave: 'mostrarEntradas' }
       ] },
       { titulo: 'Fondo y obra', intro: 'El fondo es la obra que esté mostrando el Modo Arte, difuminada.', opciones: [
@@ -53,9 +51,6 @@
       ]) },
       { titulo: 'Colores', intro: 'El color de los detalles y el de cada app (su punto y su subrayado). Pulsa OK para ir cambiando.',
         opciones: opcionesColores() },
-      { titulo: 'Inicio de Samsung', intro: 'ArtHome se abre con el botón Home (lo lleva Vetro). Este botón abre la pantalla de inicio de Samsung cuando la necesites.', opciones: [
-        { tipo: 'accion', texto: 'Ir al inicio de Samsung', det: 'Abre la pantalla de inicio de Samsung', valor: 'Abrir ›', hacer: A.homewatch.useSamsungHome }
-      ] },
       { titulo: 'Tele y entradas', intro: 'Los ajustes de la tele se abren encima de ArtHome, sin salir de él.', opciones: [
         { tipo: 'accion', texto: 'Ajustes de la tele', det: 'Imagen, sonido, red, general…', valor: 'Abrir ›', hacer: function () {
           if (!A.tizen) { return A.toast('Abriría los ajustes de la tele'); }
@@ -95,7 +90,7 @@
               if (A.prefs.aplicarCopia(copia)) { A.toast('Ajustes restaurados'); A.ir('ajustes'); } else { A.toast('No hay ninguna copia'); }
             });
           } },
-        { tipo: 'info', texto: 'Quitar ArtHome', det: 'Primero «Ir al inicio de Samsung»; después desinstálalo en Apps → Ajustes' }
+        { tipo: 'info', texto: 'Quitar ArtHome', det: 'Desinstálalo en Apps → Ajustes de la tele' }
       ] }
     ];
   }

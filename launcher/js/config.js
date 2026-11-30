@@ -21,9 +21,6 @@ AeroTizen.config = {
   HBBTV_APP_ID: 'org.tizen.hbbtv',
   HBBTV_LINK_METADATA: 'http://samsung.com/tv/metadata/hbbtv.link',
   VISOR_TELE: 'org.tizen.tv-viewer',
-  // El inicio de Samsung. Con Vetro llevando el botón Home, el botón de «Inicio de Samsung»
-  // lo abre explícitamente (antes solo salía de ArtHome y caías en la antena o el HDMI).
-  SAMSUNG_HOME: 'com.samsung.tv.csfs',
 
   // Primera vez: fila del inicio y apps escondidas, por comienzo del nombre.
   INICIO_DE_SERIE: ['netflix', 'movistar', 'prime video', 'disney', 'youtube', 'spotify', 'crunchyroll'],
@@ -58,8 +55,6 @@ AeroTizen.config = {
     nombres: {},           // id -> nombre propio
     colores: {},           // id -> color propio (si no, el de la marca)
     acento: '#d9b77c',     // color de los detalles
-    botonArte: true,
-    botonSamsung: true,    // «Inicio de Samsung» en la barra de abajo
     reposoArte: false,     // pasar a Modo Arte por inactividad
     reposoMinutos: 10,
     mostrarEntradas: true,

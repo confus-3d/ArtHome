@@ -30,10 +30,9 @@
     }
     A.entradas.visibles().forEach(function (s) { boton(A.entradas.nombre(s), function () { A.entradas.abrir(s); }); });
     boton('Todas las apps', function () { A.ir('catalogo'); });
-    var empuje = true;
-    if (A.prefs.botonArte) { boton('Modo Arte', A.arte.poner, 'empuje'); empuje = false; }
-    if (A.prefs.botonSamsung) { boton('Inicio de Samsung', A.homewatch.useSamsungHome, empuje ? 'empuje' : ''); empuje = false; }
-    boton('Ajustes', function () { A.ir('ajustes'); }, empuje ? 'empuje' : '');
+    // Modo Arte lo abre el botón de apagar del mando; el inicio de Samsung, la tecla TV Plus
+    // (remapeada en Vetro). Por eso aquí abajo queda solo Ajustes.
+    boton('Ajustes', function () { A.ir('ajustes'); }, 'empuje');
     if (!elementos[0].length) { fila = 1; }
     pintar();
   }

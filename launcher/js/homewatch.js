@@ -35,21 +35,6 @@
 
   A.homewatch = {
     start: start,
-    // Abre el inicio de Samsung. Vetro se queda el botón Home (abre ArtHome), así que ya no
-    // vale salir de ArtHome (caerías en la antena o el HDMI): hay que lanzar la casa de Samsung.
-    useSamsungHome: function () {
-      if (!tz || !tz.application) { return A.toast('Abriría el inicio de Samsung'); }
-      function porControl() {
-        try {
-          var ctrl = new tz.ApplicationControl('http://tizen.org/appcontrol/operation/default');
-          tz.application.launchAppControl(ctrl, cfg.SAMSUNG_HOME, null, null,
-            function () { A.toast('No se pudo abrir el inicio de Samsung'); });
-        } catch (e) { A.toast('No se pudo abrir el inicio de Samsung'); }
-      }
-      try {
-        tz.application.launch(cfg.SAMSUNG_HOME, function () {}, porControl);  // plan B si el lanzamiento directo falla
-      } catch (e) { porControl(); }
-    },
     // ArtHome
     arte: function (cb) { orden('/arte', cb, 6000); },
     guardarCartela: function (id, label, cb) { orden('/cartela', cb, 4000, JSON.stringify({ id: id, titulo: label.titulo, autor: label.autor, anio: label.anio })); },

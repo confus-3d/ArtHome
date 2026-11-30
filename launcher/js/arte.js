@@ -93,10 +93,6 @@
         cartela();
       });
     },
-    poner: function () {
-      if (!A.tizen) { return A.toast('Pasaría a Modo Arte'); }
-      A.homewatch.arte(function (r) { if (!r) { A.toast('No se pudo pasar a Modo Arte'); } });
-    },
     actualId: function () { return actual; },
     // Guarda la cartela editada: actualiza el listado en memoria y lo persiste en el servicio.
     guardarCartela: function (id, label) {
