@@ -33,10 +33,8 @@
       ] },
       { titulo: 'Colores', intro: 'El color de los detalles y el de cada app (su punto y su subrayado). Pulsa OK para ir cambiando.',
         opciones: opcionesColores() },
-      { titulo: 'Al encender y con Home', intro: 'Si lo apagas, ArtHome deja de abrirse solo y queda como una app más; el inicio de Samsung vuelve a ser el de siempre.', opciones: [
-        { tipo: 'interruptor', texto: 'Abrir ArtHome al encender y al pulsar Home', det: 'Vuelve solo desde Netflix, YouTube y Spotify', clave: 'vigilante',
-          luego: function () { A.homewatch.vigilante(p.vigilante); } },
-        { tipo: 'accion', texto: 'Ir al inicio de Samsung', det: 'Hasta que vuelvas a abrir ArtHome', valor: 'Abrir ›', hacer: A.homewatch.useSamsungHome }
+      { titulo: 'Inicio de Samsung', intro: 'ArtHome se abre con el botón Home (lo lleva Vetro). Este botón abre la pantalla de inicio de Samsung cuando la necesites.', opciones: [
+        { tipo: 'accion', texto: 'Ir al inicio de Samsung', det: 'Abre la pantalla de inicio de Samsung', valor: 'Abrir ›', hacer: A.homewatch.useSamsungHome }
       ] },
       { titulo: 'Tele y entradas', intro: 'Los ajustes de la tele se abren encima de ArtHome, sin salir de él.', opciones: [
         { tipo: 'accion', texto: 'Ajustes de la tele', det: 'Imagen, sonido, red, general…', valor: 'Abrir ›', hacer: function () {

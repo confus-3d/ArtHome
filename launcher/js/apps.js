@@ -104,12 +104,10 @@
           new tz.ApplicationControlData('deeplink', ['true'])
         ];
         var control = new tz.ApplicationControl('http://tizen.org/appcontrol/operation/default', null, null, null, data);
-        A.homewatch.watch(cfg.HBBTV_APP_ID);
         tz.application.launchAppControl(control, cfg.HBBTV_APP_ID, null, function () { A.toast('No se pudo abrir ' + nombre); });
       } catch (e) { A.toast('No se pudo abrir ' + nombre); }
       return;
     }
-    A.homewatch.watch(apps.idVigilancia(app));
     tz.application.launch(app.id, null, function () { A.toast('No se pudo abrir ' + nombre); });
   };
 })(window.AeroTizen);

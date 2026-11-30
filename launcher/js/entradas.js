@@ -42,7 +42,6 @@
   e.abrir = function (s) {
     var nombre = e.nombre(s);
     if (!tz || !tz.tvwindow) { return A.toast('Abriría ' + nombre); }
-    A.homewatch.tele();  // el vigilante se aparta mientras se ve la tele o el HDMI
     try {
       tz.tvwindow.setSource(s.raw || s, function () {
         tz.application.launch(cfg.VISOR_TELE, null, function () { A.toast('No se pudo abrir ' + nombre); });

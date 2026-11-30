@@ -1,11 +1,11 @@
 // Habla con el servicio de fondo (service/index.js). Las apps web ocultas se congelan en la
-// tele, así que la vigilancia y las peticiones a la tele van allí; el launcher solo cuenta qué
-// abre y cuándo vuelve a estar delante. Basado en AeroTizen (MIT).
+// tele, así que las peticiones a la tele (obra, Modo Arte, teclas, copia) van por el servicio.
+// Desde que Vetro lleva el botón Home, ya no hay vigilante: esto solo pide datos y da órdenes.
+// Basado en AeroTizen (MIT).
 (function (A) {
   'use strict';
 
   var cfg = A.config, tz = A.tizen;
-  var leaving = false;
 
   // Leer va por GET. Lo que cambia algo (orden) va por POST con la cabecera X-ArtHome: el
   // servicio solo acepta órdenes del propio launcher (service/ordenes.js).
@@ -19,6 +19,7 @@
       try { datos = JSON.parse(x.responseText); } catch (e) {}
       if (cb) { cb(datos); }
     };
+    // Si el servicio no responde, intenta levantarlo (está declarado on-boot, esto es un seguro).
     x.onerror = x.ontimeout = function () { if (tz) { start(); } if (cb) { cb(null); } };
     x.send(orden ? (cuerpo || '') : null);
   }
@@ -29,24 +30,27 @@
     try {
       tz.application.launchAppControl(new tz.ApplicationControl('http://tizen.org/appcontrol/operation/service'),
         cfg.SERVICE_ID, null, null);
-    } catch (e) { /* sin servicio, Home lleva al inicio de Samsung */ }
+    } catch (e) { /* sin servicio, solo se queda sin fondo hasta que arranque */ }
   }
 
   A.homewatch = {
     start: start,
-    // El launcher va a abrir `appId`; Home dentro de ella debe volver aquí.
-    watch: function (appId) { orden('/watch?id=' + encodeURIComponent(A.catalog.preloadedStoreId(appId) || appId)); },  // appId ya es el número de tienda si se conoce
-    reportApps: function (ids) { orden('/apps?ids=' + ids.map(encodeURIComponent).join(',')); },
-    // Salida al inicio de Samsung hasta que se vuelva a abrir ArtHome.
+    // Abre el inicio de Samsung. Vetro se queda el botón Home (abre ArtHome), así que ya no
+    // vale salir de ArtHome (caerías en la antena o el HDMI): hay que lanzar la casa de Samsung.
     useSamsungHome: function () {
-      leaving = true;
-      orden('/leave');
-      try { tz.application.getCurrentApplication().exit(); } catch (e) { A.toast('Pulsa Home para ir al inicio de Samsung'); }
+      if (!tz || !tz.application) { return A.toast('Abriría el inicio de Samsung'); }
+      function porControl() {
+        try {
+          var ctrl = new tz.ApplicationControl('http://tizen.org/appcontrol/operation/default');
+          tz.application.launchAppControl(ctrl, cfg.SAMSUNG_HOME, null, null,
+            function () { A.toast('No se pudo abrir el inicio de Samsung'); });
+        } catch (e) { A.toast('No se pudo abrir el inicio de Samsung'); }
+      }
+      try {
+        tz.application.launch(cfg.SAMSUNG_HOME, function () {}, porControl);  // plan B si el lanzamiento directo falla
+      } catch (e) { porControl(); }
     },
-    isLeaving: function () { return leaving; },
     // ArtHome
-    tele: function () { orden('/tele'); },
-    vigilante: function (activo, cb) { orden('/vigilante?activo=' + (activo ? '1' : '0'), cb); },
     arte: function (cb) { orden('/arte', cb, 6000); },
     tecla: function (nombre, cb) { orden('/tecla?k=' + encodeURIComponent(nombre), cb, 35000); },
     obra: function (cb) { pedir('/obra', cb, 10000); },
@@ -54,6 +58,4 @@
     guardarCopia: function (ajustes) { orden('/copia', null, 3000, JSON.stringify(ajustes)); },
     leerCopia: function (restaurar, cb) { if (restaurar) { orden('/copia?restaurar=1', cb, 3000); } else { pedir('/copia', cb, 3000); } }
   };
-
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { orden('/home'); } });
 })(window.AeroTizen);

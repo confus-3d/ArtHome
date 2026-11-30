@@ -112,6 +112,27 @@ signs), and an observer that logs everything the TV does.
 filter ad domains on the TV itself; see [findings](docs/arthome/findings.md#other-launchers)
 for what has to happen before trying it on a Frame.
 
+## Update (2026-11-30): running under Vetro
+
+[Vetro](https://github.com/andrearicci93/vetro) 0.7.3 is now installed on the TV (root, via
+Apps2Samsung), and its custom launcher mode opens ArtHome on the **Home** key directly, with no
+flash and returning from any app, Disney+ and Prime Video included. So ArtHome no longer needs
+its own return logic:
+
+- **The watcher is gone.** The background service (`launcher/service/`) no longer polls the TV,
+  reopens the launcher or uses the Samsung TV Plus shortcut. It now only feeds the UI: current
+  artwork and thumbnail, the artwork list, switching to Art Mode, sending a remote key for the
+  TV's settings, and the settings backup. The Art Mode guard went with the watcher, because
+  nothing reopens ArtHome any more, so it can't land on top of Art Mode. `artmode.js` is kept
+  only for its on/off status (so no keys are sent while Art Mode is on) and is untouched.
+- **"Samsung Home" now launches it explicitly** (`com.samsung.tv.csfs`), instead of exiting
+  ArtHome, which dropped you onto the live tuner or HDMI once Vetro owned the Home key. As a
+  hardware backup, the Samsung TV Plus key is remapped in Vetro to open Samsung's launcher.
+- **The "open at power-on and with Home" switch is removed** from Settings, since Vetro handles
+  that now.
+
+If a forced firmware update ever removes root, a watcher build can be restored from git history.
+
 ## Documentation
 
 - [How to connect the TV to the computer](docs/arthome/connect.md): developer mode, the Host

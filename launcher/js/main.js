@@ -66,8 +66,6 @@
     if (A.prefs.nuevo) {
       A.homewatch.leerCopia(false, function (copia) { if (A.prefs.aplicarCopia(copia)) { A.toast('Ajustes recuperados de la copia'); } seguir(); });
     } else { seguir(); }
-    A.homewatch.start();
-    A.homewatch.vigilante(A.prefs.vigilante);
-    setTimeout(function () { A.homewatch.reportApps(A.apps.realIds); }, 1500);
+    A.homewatch.start();  // se asegura de que el servicio de fondo esté en marcha (fondo, obras, copia)
   });
 })(window.AeroTizen);

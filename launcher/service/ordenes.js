@@ -8,9 +8,9 @@
 'use strict';
 
 var CABECERA = 'x-arthome';
-// Rutas que cambian algo siempre. /vigilante y /copia solo cuando llevan qué cambiar
-// (restaurar también: gasta la copia subida desde el Mac).
-var ORDENES = { '/watch': 1, '/apps': 1, '/leave': 1, '/home': 1, '/arte': 1, '/tecla': 1, '/tele': 1 };
+// Rutas que cambian algo siempre. /copia solo cuando lleva qué cambiar (datos para guardar, o
+// restaurar, que gasta la copia subida desde el Mac).
+var ORDENES = { '/arte': 1, '/tecla': 1 };
 
 function origenDelLauncher(req) {
   var origen = req.headers.origin;
@@ -20,7 +20,6 @@ function origenDelLauncher(req) {
 // ¿Es una orden? Para rechazar las de antes, que llegaban por GET.
 function esOrden(ruta, query) {
   return ORDENES[ruta] === 1 ||
-    (ruta === '/vigilante' && query.activo !== undefined) ||
     (ruta === '/copia' && (query.datos !== undefined || query.restaurar !== undefined));
 }
 
