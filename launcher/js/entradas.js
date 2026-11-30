@@ -6,6 +6,19 @@
   var tz = A.tizen, cfg = A.config;
   var e = A.entradas = { lista: [] };
 
+  // La tele tarda un poco en decir qué entradas hay, así que se guarda la última lista y se
+  // pinta al instante al abrir (como las apps y el fondo); luego se refresca por detrás. Así
+  // «Tele» no aparece con retraso ni parpadea. El `raw` (objeto de Tizen) no se guarda: lo
+  // repone `cargar` enseguida, antes de que dé tiempo a pulsar.
+  var CACHE = 'arthome.entradas.v1';
+  function guardarCache() {
+    try { localStorage.setItem(CACHE, JSON.stringify(e.lista.map(function (s) { return { type: s.type, number: s.number, connected: s.connected }; }))); } catch (x) {}
+  }
+  function desdeCache() {
+    try { var c = JSON.parse(localStorage.getItem(CACHE)); if (c && c.length) { e.lista = c; } } catch (x) {}
+  }
+  desdeCache();
+
   e.nombrePuerto = function (s) { return s.type === 'TV' ? 'Tele' : s.type + ' ' + s.number; };
   e.nombre = function (s) {
     var puerto = e.nombrePuerto(s);
@@ -34,6 +47,7 @@
         e.lista = marcar(info.connected, true).concat(marcar(info.disconnected, false)).sort(function (a, b) {
           return (b.type === 'TV') - (a.type === 'TV') || a.number - b.number;
         });
+        guardarCache();
         if (hecho) { hecho(); }
       }, function () { if (hecho) { hecho(); } });
     } catch (err) { if (hecho) { hecho(); } }
