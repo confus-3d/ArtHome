@@ -32,7 +32,6 @@
         { tipo: 'accion', texto: 'Apps escondidas', det: 'No salen en «Todas las apps»: ' + nombresOcultas(), valor: (p.ocultas || []).length + ' ›',
           hacer: function () { A.ir('catalogo', { verOcultas: true }); } },
         { tipo: 'interruptor', texto: 'Botón de Modo Arte en el inicio', clave: 'botonArte' },
-        { tipo: 'interruptor', texto: 'Botón de Siguiente obra en el inicio', det: 'Pasa a la siguiente obra sin tocar la rotación del Modo Arte', clave: 'botonSiguiente' },
         { tipo: 'interruptor', texto: 'Botón de Inicio de Samsung en el inicio', det: 'Abre el inicio de Samsung', clave: 'botonSamsung' },
         { tipo: 'interruptor', texto: 'Mostrar Tele y HDMI en el inicio', clave: 'mostrarEntradas' }
       ] },

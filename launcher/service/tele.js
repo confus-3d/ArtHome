@@ -234,27 +234,6 @@ function ponerModoArte(cb) {
     cb(null, !error);
   });
 }
-// Pasa a la siguiente obra de «Mis fotos» (MY-C0002), dando la vuelta al llegar al final.
-// Solo SELECCIONA la obra; no toca el ajuste de rotación del Modo Arte, así que la rotación
-// que tenga Paco configurada sigue igual.
-function siguienteObra(cb) {
-  peticionArte({ request: 'get_current_artwork' }, 2500, function (e, actual) {
-    var id = actual && actual.content_id;
-    peticionArte({ request: 'get_content_list', category: 'MY-C0002' }, 8000, function (e2, datos) {
-      var lista = datos && datos.content_list;
-      try { if (typeof lista === 'string') { lista = JSON.parse(lista); } } catch (x) { lista = null; }
-      if (!lista || !lista.length) { cb(e2 || new Error('sin obras')); return; }
-      var ids = [];
-      for (var i = 0; i < lista.length; i++) { if (lista[i] && lista[i].content_id) { ids.push(lista[i].content_id); } }
-      if (!ids.length) { cb(new Error('sin obras')); return; }
-      var pos = ids.indexOf(id), siguiente = ids[(pos + 1) % ids.length];
-      peticionArte({ request: 'select_image', content_id: siguiente, show: true }, 4000, function () {
-        // Como set_artmode_status, puede no contestar aunque lo cumpla: devolvemos la obra.
-        cb(null, siguiente);
-      });
-    });
-  });
-}
 
 // ---- teclas del mando -----------------------------------------------------------------
 // La primera vez la tele pide permiso en pantalla para «ArtHome»; el permiso se guarda.
@@ -277,6 +256,5 @@ function tecla(nombre, cb) {
 module.exports = {
   obras: obras, guardarCopia: guardarCopia, copia: copia, guardarCartela: guardarCartela,
   leerDatos: leerDatos, guardarDatos: guardarDatos, carpetaDatos: carpetaDatos,
-  obraActual: obraActual, imagenObra: imagenObra, ponerModoArte: ponerModoArte,
-  siguienteObra: siguienteObra, tecla: tecla
+  obraActual: obraActual, imagenObra: imagenObra, ponerModoArte: ponerModoArte, tecla: tecla
 };

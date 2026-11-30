@@ -53,8 +53,6 @@ function arthome(ruta, query, res, cuerpo) {
     // En Modo Arte el aviso de permiso no se ve y la tele acaba negando el mando.
     if (state.guard.artMode === 'on') { json(res, { error: 'Modo Arte encendido' }); return true; }
     tele.tecla(nombre, function (error) { json(res, error ? { error: error.message } : { ok: true }); });
-  } else if (ruta === '/siguiente') {
-    tele.siguienteObra(function (error, id) { json(res, error ? { error: error.message } : { id: id }); });
   } else if (ruta === '/cartela') {
     var label = null; try { label = JSON.parse(cuerpo || ''); } catch (e) {}
     if (!label || !label.id) { responder(res, 400, 'text/plain', 'cartela'); return true; }

@@ -10,7 +10,7 @@
 var CABECERA = 'x-arthome';
 // Rutas que cambian algo siempre. /copia solo cuando lleva qué cambiar (datos para guardar, o
 // restaurar, que gasta la copia subida desde el Mac).
-var ORDENES = { '/arte': 1, '/tecla': 1, '/siguiente': 1, '/cartela': 1 };
+var ORDENES = { '/arte': 1, '/tecla': 1, '/cartela': 1 };
 
 function origenDelLauncher(req) {
   var origen = req.headers.origin;
