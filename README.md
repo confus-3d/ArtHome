@@ -53,6 +53,11 @@ Spanish too; the documentation is in English.
 - The Frame remote has no colour buttons, so everything works with the arrows, OK, Back and
   Home.
 - Back never closes ArtHome.
+- The service only listens on the TV itself, and anything that changes something (remote
+  keys, Art Mode, the watcher, the settings backup) has to be a POST with an `X-ArtHome`
+  header. The service lets only the launcher send those
+  ([`ordenes.js`](launcher/service/ordenes.js)), so a web page open in the TV browser can't
+  trigger them. Reading stays a plain GET.
 - It never sends remote keys while the TV is in Art Mode (the permission prompt would be
   invisible and the TV would mark the connection as refused).
 - Live TV and HDMI switch the source and open Samsung's own viewer (`org.tizen.tv-viewer`).

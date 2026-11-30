@@ -17,6 +17,7 @@
 var http = require('http');
 var createArtMode = require('./artmode');
 var tele = require('./tele');
+var ordenes = require('./ordenes');
 var SELF = 'DclHome001.Home';
 var HIDDEN_GRACE = 250;         // non-Frame: Samsung Home appears almost at once
 var FRAME_HIDDEN_GRACE = 1500;  // Frame: margen para que el Modo Arte avise antes de volver a abrir
@@ -390,29 +391,44 @@ module.exports.onStart = function () {
   state.disabled = tele.leerDatos().vigilante === false;
   server = http.createServer(function (req, res) {
     var url = require('url').parse(req.url, true), query = url.query;
-    if (arthome(url.pathname, query, res)) { return; }
-    if (url.pathname === '/watch' || url.pathname === '/home') { record(url.pathname.slice(1), query.id || ''); }
-    if (url.pathname === '/watch') {
-      invalidate('app launch requested');
-      state.watched = query.id || null; state.seen = false; state.leaving = false;
-      resetWatchedTiming(); state.watchAt = Date.now();
-    } else if (url.pathname === '/apps') {
-      invalidate('app inventory changed');
-      state.apps = (query.ids || '').split(',').filter(Boolean);
-      state.snapAt = 0; // re-read what is running before Home can be pressed
-    } else if (url.pathname === '/leave') {
-      invalidate('Samsung Home escape'); state.leaving = true; resetTracking();
-    } else if (url.pathname === '/home') {
-      invalidate('launcher returned'); state.leaving = false; resetTracking();
+    // ArtHome: las órdenes solo por POST y desde el launcher (ordenes.js).
+    if (req.method === 'OPTIONS') { ordenes.permisoPrevio(req, res); return; }
+    if (req.method === 'POST') {
+      if (!ordenes.permitida(req)) { record('orden rechazada', url.pathname + ' ' + (req.headers.origin || '')); responder(res, 403, 'text/plain', 'orden'); return; }
+      ordenes.leerCuerpo(req, function (cuerpo) {
+        if (cuerpo === null) { responder(res, 413, 'text/plain', 'cuerpo'); return; }
+        atender(url, query, res, cuerpo);
+      });
+      return;
     }
-    var response = Object.assign({}, state, { art: art.getState() });
-    res.writeHead(200, { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify(response));
+    if (ordenes.esOrden(url.pathname, query)) { responder(res, 405, 'text/plain', 'POST'); return; }
+    atender(url, query, res, null);
   });
   server.listen(47790, '127.0.0.1');
   interval = setInterval(tick, 150);  // ArtHome: antes 300 ms
   discoverCapability();
 };
+// `cuerpo` es null en las lecturas (GET) y el texto recibido en las órdenes (POST).
+function atender(url, query, res, cuerpo) {
+  if (arthome(url.pathname, query, res, cuerpo)) { return; }
+  if (url.pathname === '/watch' || url.pathname === '/home') { record(url.pathname.slice(1), query.id || ''); }
+  if (url.pathname === '/watch') {
+    invalidate('app launch requested');
+    state.watched = query.id || null; state.seen = false; state.leaving = false;
+    resetWatchedTiming(); state.watchAt = Date.now();
+  } else if (url.pathname === '/apps') {
+    invalidate('app inventory changed');
+    state.apps = (query.ids || '').split(',').filter(Boolean);
+    state.snapAt = 0; // re-read what is running before Home can be pressed
+  } else if (url.pathname === '/leave') {
+    invalidate('Samsung Home escape'); state.leaving = true; resetTracking();
+  } else if (url.pathname === '/home') {
+    invalidate('launcher returned'); state.leaving = false; resetTracking();
+  }
+  var response = Object.assign({}, state, { art: art.getState() });
+  res.writeHead(200, { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(response));
+}
 // ---- ArtHome ----------------------------------------------------------------------------
 
 function responder(res, codigo, tipo, cuerpo) {
@@ -420,7 +436,7 @@ function responder(res, codigo, tipo, cuerpo) {
   res.end(cuerpo);
 }
 function json(res, objeto) { responder(res, 200, 'application/json', JSON.stringify(objeto)); }
-function arthome(ruta, query, res) {
+function arthome(ruta, query, res, cuerpo) {
   if (ruta === '/obra') {
     tele.obraActual(function (error, id) { json(res, error ? { error: error.message } : { id: id }); });
   } else if (ruta === '/obra.jpg') {
@@ -446,8 +462,10 @@ function arthome(ruta, query, res) {
   } else if (ruta === '/obras') {
     json(res, tele.obras() || {});
   } else if (ruta === '/copia') {
-    if (typeof query.datos === 'string') { json(res, { guardada: tele.guardarCopia(query.datos) }); }
-    else { json(res, tele.copia(query.restaurar === '1') || {}); }
+    // Restaurar gasta la copia subida desde el Mac, así que también es una orden.
+    if (query.restaurar === '1') { json(res, tele.copia(cuerpo !== null) || {}); }
+    else if (cuerpo !== null) { json(res, { guardada: tele.guardarCopia(cuerpo) }); }
+    else { json(res, tele.copia(false) || {}); }
   } else if (ruta === '/vigilante') {
     if (query.activo === '0' || query.activo === '1') {
       state.disabled = query.activo === '0';

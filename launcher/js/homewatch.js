@@ -7,9 +7,12 @@
   var cfg = A.config, tz = A.tizen;
   var leaving = false;
 
-  function pedir(ruta, cb, espera) {
+  // Leer va por GET. Lo que cambia algo (orden) va por POST con la cabecera X-ArtHome: el
+  // servicio solo acepta órdenes del propio launcher (service/ordenes.js).
+  function pedir(ruta, cb, espera, orden, cuerpo) {
     var x = new XMLHttpRequest();
-    x.open('GET', cfg.SERVICE_URL + ruta);
+    x.open(orden ? 'POST' : 'GET', cfg.SERVICE_URL + ruta);
+    if (orden) { x.setRequestHeader('X-ArtHome', '1'); x.setRequestHeader('Content-Type', 'text/plain'); }
     x.timeout = espera || 1500;
     x.onload = function () {
       var datos = null;
@@ -17,8 +20,9 @@
       if (cb) { cb(datos); }
     };
     x.onerror = x.ontimeout = function () { if (tz) { start(); } if (cb) { cb(null); } };
-    x.send();
+    x.send(orden ? (cuerpo || '') : null);
   }
+  function orden(ruta, cb, espera, cuerpo) { pedir(ruta, cb, espera, true, cuerpo); }
 
   function start() {
     if (!tz) { return; }
@@ -31,25 +35,25 @@
   A.homewatch = {
     start: start,
     // El launcher va a abrir `appId`; Home dentro de ella debe volver aquí.
-    watch: function (appId) { pedir('/watch?id=' + encodeURIComponent(A.catalog.preloadedStoreId(appId) || appId)); },  // appId ya es el número de tienda si se conoce
-    reportApps: function (ids) { pedir('/apps?ids=' + ids.map(encodeURIComponent).join(',')); },
+    watch: function (appId) { orden('/watch?id=' + encodeURIComponent(A.catalog.preloadedStoreId(appId) || appId)); },  // appId ya es el número de tienda si se conoce
+    reportApps: function (ids) { orden('/apps?ids=' + ids.map(encodeURIComponent).join(',')); },
     // Salida al inicio de Samsung hasta que se vuelva a abrir ArtHome.
     useSamsungHome: function () {
       leaving = true;
-      pedir('/leave');
+      orden('/leave');
       try { tz.application.getCurrentApplication().exit(); } catch (e) { A.toast('Pulsa Home para ir al inicio de Samsung'); }
     },
     isLeaving: function () { return leaving; },
     // ArtHome
-    tele: function () { pedir('/tele'); },
-    vigilante: function (activo, cb) { pedir('/vigilante?activo=' + (activo ? '1' : '0'), cb); },
-    arte: function (cb) { pedir('/arte', cb, 6000); },
-    tecla: function (nombre, cb) { pedir('/tecla?k=' + encodeURIComponent(nombre), cb, 35000); },
+    tele: function () { orden('/tele'); },
+    vigilante: function (activo, cb) { orden('/vigilante?activo=' + (activo ? '1' : '0'), cb); },
+    arte: function (cb) { orden('/arte', cb, 6000); },
+    tecla: function (nombre, cb) { orden('/tecla?k=' + encodeURIComponent(nombre), cb, 35000); },
     obra: function (cb) { pedir('/obra', cb, 10000); },
     obras: function (cb) { pedir('/obras', cb, 3000); },
-    guardarCopia: function (ajustes) { pedir('/copia?datos=' + encodeURIComponent(JSON.stringify(ajustes)), null, 3000); },
-    leerCopia: function (restaurar, cb) { pedir('/copia' + (restaurar ? '?restaurar=1' : ''), cb, 3000); }
+    guardarCopia: function (ajustes) { orden('/copia', null, 3000, JSON.stringify(ajustes)); },
+    leerCopia: function (restaurar, cb) { if (restaurar) { orden('/copia?restaurar=1', cb, 3000); } else { pedir('/copia', cb, 3000); } }
   };
 
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { pedir('/home'); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { orden('/home'); } });
 })(window.AeroTizen);
