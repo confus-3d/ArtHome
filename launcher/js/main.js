@@ -68,4 +68,18 @@
     } else { seguir(); }
     A.homewatch.start();  // se asegura de que el servicio de fondo esté en marcha (fondo, obras, copia)
   });
+
+  // Reposo a Modo Arte por inactividad: si estás en ArtHome y no tocas nada durante los minutos
+  // configurados, pasa solo a Modo Arte. Solo cuenta mientras ArtHome está delante; apagado por
+  // defecto. El vigilante ya no existe, así que nada reabre ArtHome encima del cuadro.
+  var ultimaActividad = Date.now();
+  document.addEventListener('keydown', function () { ultimaActividad = Date.now(); }, true);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { ultimaActividad = Date.now(); } });
+  setInterval(function () {
+    if (!A.prefs.reposoArte || document.hidden || !A.tizen) { return; }
+    if (Date.now() - ultimaActividad >= (A.prefs.reposoMinutos || 10) * 60000) {
+      ultimaActividad = Date.now();  // no repetir hasta que vuelva a haber inactividad
+      A.homewatch.arte(function () {});
+    }
+  }, 20000);
 })(window.AeroTizen);

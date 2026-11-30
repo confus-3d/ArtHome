@@ -40,8 +40,10 @@ http.createServer(function (req, res) {
   } else if (u.pathname === '/copia') {
     if (cuerpo && u.query.restaurar !== '1') { copia = { guardada: Date.now(), ajustes: JSON.parse(cuerpo) }; responder(res, 200, 'application/json', '{"guardada":true}'); }
     else { responder(res, 200, 'application/json', JSON.stringify(copia || {})); }
-  } else if (u.pathname === '/vigilante') {
-    responder(res, 200, 'application/json', JSON.stringify({ activo: u.query.activo !== '0', prueba: true }));
+  } else if (u.pathname === '/siguiente') {
+    responder(res, 200, 'application/json', JSON.stringify({ id: 'MY_F0005', prueba: true }));
+  } else if (u.pathname === '/cartela') {
+    responder(res, 200, 'application/json', JSON.stringify({ guardada: true, recibido: cuerpo ? JSON.parse(cuerpo) : null }));
   } else {
     responder(res, 200, 'application/json', JSON.stringify({ ok: true, prueba: true, metodo: req.method }));
   }

@@ -59,7 +59,10 @@ AeroTizen.config = {
     colores: {},           // id -> color propio (si no, el de la marca)
     acento: '#d9b77c',     // color de los detalles
     botonArte: true,
+    botonSiguiente: true,  // «Siguiente obra» en la barra de abajo
     botonSamsung: true,    // «Inicio de Samsung» en la barra de abajo
+    reposoArte: false,     // pasar a Modo Arte por inactividad
+    reposoMinutos: 10,
     mostrarEntradas: true,
     ocultarHdmiSinConectar: true,
     nombresEntradas: {},   // 'HDMI 1' -> nombre propio

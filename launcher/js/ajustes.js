@@ -14,23 +14,44 @@
   }
   function guardarY(fn) { return function () { p.guardar(); if (fn) { fn(); } }; }
 
+  // Guarda un campo de la cartela de la obra actual (t: título, a: autor, y: año).
+  function guardarCartela(id, campo, v) {
+    var et = (window.OBRAS && window.OBRAS[id]) || { t: '', a: '', y: '' };
+    var label = { titulo: et.t || '', autor: et.a || '', anio: et.y || '' };
+    label[{ t: 'titulo', a: 'autor', y: 'anio' }[campo]] = v;
+    A.arte.guardarCartela(id, label);
+  }
+
   function secciones() {
     var hdmi = A.entradas.lista.filter(function (e) { return e.type === 'HDMI'; });
+    var obraId = A.arte.actualId && A.arte.actualId();
+    var cart = (obraId && window.OBRAS && window.OBRAS[obraId]) || null;
     return [
       { titulo: 'Inicio', intro: 'Qué apps aparecen en el índice del inicio y en qué orden.', opciones: [
         { tipo: 'accion', texto: 'Apps del inicio', det: nombresInicio(), valor: 'Ordenar ›', hacer: function () { A.ir('catalogo'); } },
         { tipo: 'accion', texto: 'Apps escondidas', det: 'No salen en «Todas las apps»: ' + nombresOcultas(), valor: (p.ocultas || []).length + ' ›',
           hacer: function () { A.ir('catalogo', { verOcultas: true }); } },
         { tipo: 'interruptor', texto: 'Botón de Modo Arte en el inicio', clave: 'botonArte' },
-        { tipo: 'interruptor', texto: 'Botón de Inicio de Samsung en el inicio', det: 'Abre el inicio de Samsung; ArtHome no vuelve solo hasta que lo abras otra vez', clave: 'botonSamsung' },
+        { tipo: 'interruptor', texto: 'Botón de Siguiente obra en el inicio', det: 'Pasa a la siguiente obra sin tocar la rotación del Modo Arte', clave: 'botonSiguiente' },
+        { tipo: 'interruptor', texto: 'Botón de Inicio de Samsung en el inicio', det: 'Abre el inicio de Samsung', clave: 'botonSamsung' },
         { tipo: 'interruptor', texto: 'Mostrar Tele y HDMI en el inicio', clave: 'mostrarEntradas' }
       ] },
       { titulo: 'Fondo y obra', intro: 'El fondo es la obra que esté mostrando el Modo Arte, difuminada.', opciones: [
         { tipo: 'ciclo', texto: 'Intensidad del difuminado', clave: 'difuminado', valores: ['suave', 'media', 'fuerte'],
           nombres: { suave: 'Suave', media: 'Media', fuerte: 'Fuerte' }, luego: A.arte.redibujar },
-        { tipo: 'interruptor', texto: 'Mostrar la cartela', det: 'Título, autor y año, sacados de tu listado de obras', clave: 'cartela', luego: A.arte.redibujar },
+        { tipo: 'interruptor', texto: 'Mostrar la cartela', det: 'Título, autor y año, sacados de tu listado de obras', clave: 'cartela', luego: A.arte.redibujar }
+      ].concat(obraId ? [
+        { tipo: 'texto', texto: 'Título de la obra actual', det: 'Edita la cartela de la obra que se ve ahora', valor: (cart && cart.t) || '', guardar: function (v) { guardarCartela(obraId, 't', v); } },
+        { tipo: 'texto', texto: 'Autor de la obra actual', valor: (cart && cart.a) || '', guardar: function (v) { guardarCartela(obraId, 'a', v); } },
+        { tipo: 'texto', texto: 'Año de la obra actual', valor: (cart && cart.y) || '', guardar: function (v) { guardarCartela(obraId, 'y', v); } }
+      ] : [
+        { tipo: 'info', texto: 'Editar la cartela', det: 'Se podrá cuando el fondo muestre una obra' }
+      ]).concat([
+        { tipo: 'interruptor', texto: 'Reposo a Modo Arte por inactividad', det: 'Si no tocas nada un rato, pasa solo a enseñar el cuadro', clave: 'reposoArte' },
+        { tipo: 'ciclo', texto: 'Minutos hasta el reposo', clave: 'reposoMinutos', valores: [5, 10, 15, 30, 60],
+          nombres: { 5: '5 min', 10: '10 min', 15: '15 min', 30: '30 min', 60: '60 min' } },
         { tipo: 'info', texto: 'Tus obras', det: Object.keys(window.OBRAS || {}).length + ' obras identificadas' }
-      ] },
+      ]) },
       { titulo: 'Colores', intro: 'El color de los detalles y el de cada app (su punto y su subrayado). Pulsa OK para ir cambiando.',
         opciones: opcionesColores() },
       { titulo: 'Inicio de Samsung', intro: 'ArtHome se abre con el botón Home (lo lleva Vetro). Este botón abre la pantalla de inicio de Samsung cuando la necesites.', opciones: [

@@ -52,6 +52,8 @@
     },
     // ArtHome
     arte: function (cb) { orden('/arte', cb, 6000); },
+    siguiente: function (cb) { orden('/siguiente', cb, 10000); },
+    guardarCartela: function (id, label, cb) { orden('/cartela', cb, 4000, JSON.stringify({ id: id, titulo: label.titulo, autor: label.autor, anio: label.anio })); },
     tecla: function (nombre, cb) { orden('/tecla?k=' + encodeURIComponent(nombre), cb, 35000); },
     obra: function (cb) { pedir('/obra', cb, 10000); },
     obras: function (cb) { pedir('/obras', cb, 3000); },

@@ -61,7 +61,20 @@ function obras() {
   if (nueva && nueva.obras && propia) {
     try { fs.writeFileSync(propia, JSON.stringify(nueva)); fs.unlinkSync(subida); } catch (e) { /* se queda la subida */ }
   }
-  return (nueva && nueva.obras ? nueva : null) || (propia && leerJSON(propia)) || null;
+  var base = (nueva && nueva.obras ? nueva : null) || (propia && leerJSON(propia)) || { obras: {} };
+  if (!base.obras) { base.obras = {}; }
+  // Cartelas editadas desde la tele: mandan sobre el listado subido desde el Mac.
+  var edits = dir && leerJSON(path.join(dir, 'cartelas.json'));
+  if (edits) { Object.keys(edits).forEach(function (id) { base.obras[id] = edits[id]; }); }
+  return base;
+}
+// Guarda la cartela editada de una obra (título, autor, año), persistente en la tele.
+function guardarCartela(id, label) {
+  if (!id || !label || typeof label !== 'object') { return false; }
+  var dir = carpetaDatos(); if (!dir) { return false; }
+  var f = path.join(dir, 'cartelas.json'), edits = leerJSON(f) || {};
+  edits[String(id)] = { titulo: String(label.titulo || ''), autor: String(label.autor || ''), anio: String(label.anio || '') };
+  try { fs.writeFileSync(f, JSON.stringify(edits)); return true; } catch (e) { return false; }
 }
 function guardarCopia(texto) {
   var datos;
@@ -221,6 +234,27 @@ function ponerModoArte(cb) {
     cb(null, !error);
   });
 }
+// Pasa a la siguiente obra de «Mis fotos» (MY-C0002), dando la vuelta al llegar al final.
+// Solo SELECCIONA la obra; no toca el ajuste de rotación del Modo Arte, así que la rotación
+// que tenga Paco configurada sigue igual.
+function siguienteObra(cb) {
+  peticionArte({ request: 'get_current_artwork' }, 2500, function (e, actual) {
+    var id = actual && actual.content_id;
+    peticionArte({ request: 'get_content_list', category: 'MY-C0002' }, 8000, function (e2, datos) {
+      var lista = datos && datos.content_list;
+      try { if (typeof lista === 'string') { lista = JSON.parse(lista); } } catch (x) { lista = null; }
+      if (!lista || !lista.length) { cb(e2 || new Error('sin obras')); return; }
+      var ids = [];
+      for (var i = 0; i < lista.length; i++) { if (lista[i] && lista[i].content_id) { ids.push(lista[i].content_id); } }
+      if (!ids.length) { cb(new Error('sin obras')); return; }
+      var pos = ids.indexOf(id), siguiente = ids[(pos + 1) % ids.length];
+      peticionArte({ request: 'select_image', content_id: siguiente, show: true }, 4000, function () {
+        // Como set_artmode_status, puede no contestar aunque lo cumpla: devolvemos la obra.
+        cb(null, siguiente);
+      });
+    });
+  });
+}
 
 // ---- teclas del mando -----------------------------------------------------------------
 // La primera vez la tele pide permiso en pantalla para «ArtHome»; el permiso se guarda.
@@ -241,7 +275,8 @@ function tecla(nombre, cb) {
 }
 
 module.exports = {
-  obras: obras, guardarCopia: guardarCopia, copia: copia,
+  obras: obras, guardarCopia: guardarCopia, copia: copia, guardarCartela: guardarCartela,
   leerDatos: leerDatos, guardarDatos: guardarDatos, carpetaDatos: carpetaDatos,
-  obraActual: obraActual, imagenObra: imagenObra, ponerModoArte: ponerModoArte, tecla: tecla
+  obraActual: obraActual, imagenObra: imagenObra, ponerModoArte: ponerModoArte,
+  siguienteObra: siguienteObra, tecla: tecla
 };
